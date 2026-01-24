@@ -1,0 +1,31 @@
+providers:
+  bgptools:
+    enabled: true
+
+    # User agent used for bgp.tools requests
+    # As per https://bgp.tools/kb/api you must set a custom user agent that includes a valid contact email
+    user_agent: ""
+
+    # IPs from ASNs with any of the tags in the blacklist will be flagged
+    # If the ASN has any of the tags in the whitelist the IP will not be flagged, even if it also matches the blacklist
+    # Example: An ASN tagged both "tor" and "dsl" will not be flagged due to the whitelist taking precedence
+    # Complete tag list can be found at https://bgp.tools/tags/
+    # Default whitelist is intended to result in as few false positives as possible
+    # "biznet" and "corp" can be removed for much better detection at the cost of flagging workplace connections
+    tag_blacklist:
+      - "vpn"
+      - "tor"
+      - "vpsh"
+    tag_whitelist:
+      - "dsl"
+      - "satnet"
+      - "mobile"
+      - "uni"
+      - "gov"
+      - "biznet"
+      - "corp"
+
+server:
+  host: 0.0.0.0
+  port: 8080
+  cors_allowed_origin: "*"

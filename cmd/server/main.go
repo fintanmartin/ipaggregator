@@ -1,0 +1,64 @@
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+
+	"github.com/fintanmartin/ipaggregator"
+	"go.yaml.in/yaml/v4"
+)
+
+func main() {
+	cfgPath := flag.String("config", "./config.yml", "Path to config file")
+	flag.Parse()
+
+	data, err := os.ReadFile(*cfgPath)
+	if err != nil {
+		log.Fatalf("error reading config file: %v\n", err)
+	}
+
+	var cfg ipaggregator.Config
+	if err = yaml.Unmarshal(data, &cfg); err != nil {
+		log.Fatalf("error parsing config file: %v\n", err)
+	}
+
+	aggregator, err := ipaggregator.New(&cfg)
+	if err != nil {
+		log.Fatalf("error initializing IPAggregator: %v\n", err)
+	}
+
+	http.HandleFunc("/{ip}", func(w http.ResponseWriter, r *http.Request) {
+		ipStr := r.PathValue("ip")
+		if len(ipStr) > 39 || ipStr == "" {
+			http.Error(w, "Invalid IP address", http.StatusBadRequest)
+			return
+		}
+
+		ip := net.ParseIP(ipStr)
+		if ip == nil {
+			http.Error(w, "Invalid IP address", http.StatusBadRequest)
+			return
+		}
+
+		ipData := aggregator.GatherIPData(ip)
+
+		resp, err := json.Marshal(ipData)
+		if err != nil {
+			http.Error(w, "Error processing IP data", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Access-Control-Allow-Origin", cfg.Server.CORSAllowedOrigin)
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(resp)
+	})
+
+	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
+	log.Printf("starting server on %s\n", addr)
+	log.Fatal(http.ListenAndServe(addr, nil))
+}
