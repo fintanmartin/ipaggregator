@@ -9,11 +9,6 @@ import (
 	"github.com/fintanmartin/ipaggregator/types"
 )
 
-type Provider interface {
-	PopulateIPData(ipData *types.IPData) error
-	Name() string
-}
-
 type IPAggregator struct {
 	cfg       *Config
 	providers []Provider
