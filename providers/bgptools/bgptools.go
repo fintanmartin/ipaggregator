@@ -39,7 +39,7 @@ func (s *BGPToolsProvider) PopulateIPData(ipData *types.IPData) error {
 		return err
 	}
 
-	ipData.Range = lookupRes.BGPPrefix.String()
+	ipData.Range = lookupRes.BGPPrefix
 	ipData.AS = &types.ASData{
 		ASN:  fmt.Sprintf("AS%d", lookupRes.ASN),
 		Name: lookupRes.ASName,

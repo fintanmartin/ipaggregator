@@ -3,6 +3,7 @@ package bgptools
 import (
 	"fmt"
 	"net"
+	"net/netip"
 	"strconv"
 	"strings"
 	"time"
@@ -10,15 +11,15 @@ import (
 
 type LookupResponse struct {
 	ASN         int
-	IP          net.IP
-	BGPPrefix   *net.IPNet
+	IP          netip.Addr
+	BGPPrefix   netip.Prefix
 	CountryCode string
 	Registry    string
 	Allocated   time.Time
 	ASName      string
 }
 
-func (s *BGPToolsProvider) LookupIP(ip net.IP) (*LookupResponse, error) {
+func (s *BGPToolsProvider) LookupIP(ip netip.Addr) (*LookupResponse, error) {
 	conn, err := net.Dial("tcp", fmt.Sprintf("%s:43", domain))
 	if err != nil {
 		return nil, err
@@ -44,7 +45,6 @@ func (s *BGPToolsProvider) LookupIP(ip net.IP) (*LookupResponse, error) {
 	}
 
 	respStruct := &LookupResponse{
-		IP:          net.ParseIP(strings.TrimSpace(parts[1])),
 		CountryCode: strings.TrimSpace(parts[3]),
 		Registry:    strings.TrimSpace(parts[4]),
 		ASName:      strings.TrimSpace(strings.Split(parts[6], "\r\n")[0]),
@@ -55,7 +55,12 @@ func (s *BGPToolsProvider) LookupIP(ip net.IP) (*LookupResponse, error) {
 		return nil, err
 	}
 
-	_, respStruct.BGPPrefix, err = net.ParseCIDR(strings.TrimSpace(parts[2]))
+	respStruct.IP, err = netip.ParseAddr(strings.TrimSpace(parts[1]))
+	if err != nil {
+		return nil, err
+	}
+
+	respStruct.BGPPrefix, err = netip.ParsePrefix(strings.TrimSpace(parts[2]))
 	if err != nil {
 		return nil, err
 	}

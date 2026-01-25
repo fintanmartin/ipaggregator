@@ -5,8 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"net"
 	"net/http"
+	"net/netip"
 	"os"
 
 	"github.com/fintanmartin/ipaggregator"
@@ -39,8 +39,8 @@ func main() {
 			return
 		}
 
-		ip := net.ParseIP(ipStr)
-		if ip == nil {
+		ip, err := netip.ParseAddr(ipStr)
+		if err != nil {
 			http.Error(w, "Invalid IP address", http.StatusBadRequest)
 			return
 		}

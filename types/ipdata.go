@@ -2,16 +2,16 @@ package types
 
 import (
 	"fmt"
-	"net"
+	"net/netip"
 )
 
 type IPData struct {
-	IP      net.IP   `json:"ip"`
-	Range   string   `json:"range"`
-	Flagged bool     `json:"flagged"`
-	Mobile  bool     `json:"mobile"`
-	AS      *ASData  `json:"as"`
-	Geo     *GeoData `json:"geo,omitzero"`
+	IP      netip.Addr   `json:"ip"`
+	Range   netip.Prefix `json:"range"`
+	Flagged bool         `json:"flagged"`
+	Mobile  bool         `json:"mobile"`
+	AS      *ASData      `json:"as"`
+	Geo     *GeoData     `json:"geo,omitzero"`
 }
 
 func (i *IPData) String() string {
@@ -19,7 +19,7 @@ func (i *IPData) String() string {
 Range: %s
 Flagged: %t
 Mobile: %t`,
-		i.IP.String(),
+		i.IP,
 		i.Range,
 		i.Flagged,
 		i.Mobile,

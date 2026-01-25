@@ -3,7 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
-	"net"
+	"net/netip"
 	"os"
 
 	"github.com/fintanmartin/ipaggregator"
@@ -32,8 +32,8 @@ func main() {
 		return
 	}
 
-	ip := net.ParseIP(os.Args[1])
-	if ip == nil {
+	ip, err := netip.ParseAddr(os.Args[1])
+	if err != nil {
 		fmt.Printf("Invalid IP address: %s\n", os.Args[1])
 		return
 	}

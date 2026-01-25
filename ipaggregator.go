@@ -3,7 +3,7 @@ package ipaggregator
 import (
 	"fmt"
 	"log"
-	"net"
+	"net/netip"
 
 	"github.com/fintanmartin/ipaggregator/providers/bgptools"
 	"github.com/fintanmartin/ipaggregator/types"
@@ -35,7 +35,7 @@ func New(cfg *Config) (*IPAggregator, error) {
 	return aggregator, nil
 }
 
-func (s *IPAggregator) GatherIPData(ip net.IP) *types.IPData {
+func (s *IPAggregator) GatherIPData(ip netip.Addr) *types.IPData {
 	ipData := &types.IPData{
 		IP: ip,
 	}
