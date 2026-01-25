@@ -3,17 +3,26 @@ package cache
 import (
 	"fmt"
 	"sync"
+	"time"
 )
 
+type Object struct {
+	Value   any
+	Created time.Time
+	TTL     time.Duration
+}
+
 type Cache struct {
-	store map[string]any
-	mu    sync.RWMutex
+	store      map[string]Object
+	mu         sync.RWMutex
+	defaultTTL time.Duration
 }
 
 func New() *Cache {
 	return &Cache{
-		store: make(map[string]any),
-		mu:    sync.RWMutex{},
+		store:      make(map[string]Object),
+		mu:         sync.RWMutex{},
+		defaultTTL: 1 * time.Hour,
 	}
 }
 
@@ -21,33 +30,63 @@ func (c *Cache) Get(key string) (any, bool) {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
 
-	value, exists := c.store[key]
-	return value, exists
+	object, exists := c.store[key]
+	if !exists {
+		return nil, false
+	}
+
+	if object.TTL > 0 && time.Since(object.Created) > object.TTL {
+		delete(c.store, key)
+		return nil, false
+	}
+
+	return object.Value, true
 }
 
 func (c *Cache) Set(key string, value any) {
+	c.SetWithTTL(key, value, c.defaultTTL)
+}
+
+func (c *Cache) SetWithTTL(key string, value any, ttl time.Duration) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	c.store[key] = value
+	c.store[key] = Object{
+		Value:   value,
+		Created: time.Now(),
+		TTL:     ttl,
+	}
 }
 
 func (c *Cache) Increment(key string) (int, error) {
+	return c.IncrementWithTTL(key, c.defaultTTL)
+}
+
+func (c *Cache) IncrementWithTTL(key string, ttl time.Duration) (int, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
-	value, exists := c.store[key]
-	if !exists {
-		c.store[key] = 1
+	object, exists := c.store[key]
+	if !exists || object.TTL > 0 && time.Since(object.Created) > object.TTL {
+		c.store[key] = Object{
+			Value:   1,
+			Created: time.Now(),
+			TTL:     ttl,
+		}
 		return 1, nil
 	}
 
-	intValue, ok := value.(int)
+	value, ok := object.Value.(int)
 	if !ok {
 		return 0, fmt.Errorf("value for key %s is not an integer", key)
 	}
 
-	intValue++
-	c.store[key] = intValue
-	return intValue, nil
+	value++
+	c.store[key] = Object{
+		Value:   value,
+		Created: time.Now(),
+		TTL:     ttl,
+	}
+
+	return value, nil
 }
