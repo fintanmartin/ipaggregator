@@ -40,10 +40,8 @@ func (s *BGPToolsProvider) PopulateIPData(ipData *types.IPData) error {
 	}
 
 	ipData.Range = lookupRes.BGPPrefix
-	ipData.AS = &types.ASData{
-		ASN:  fmt.Sprintf("AS%d", lookupRes.ASN),
-		Name: lookupRes.ASName,
-	}
+	ipData.AS.ASN = fmt.Sprintf("AS%d", lookupRes.ASN)
+	ipData.AS.Name = lookupRes.ASName
 	if !ipData.Mobile {
 		ipData.Mobile = s.mobileASNs[ipData.AS.ASN]
 	}

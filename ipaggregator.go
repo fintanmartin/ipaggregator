@@ -6,6 +6,7 @@ import (
 	"net/netip"
 
 	"github.com/fintanmartin/ipaggregator/providers/bgptools"
+	"github.com/fintanmartin/ipaggregator/providers/geolite2"
 	"github.com/fintanmartin/ipaggregator/types"
 )
 
@@ -27,13 +28,19 @@ func New(cfg *Config) (*IPAggregator, error) {
 		aggregator.providers = append(aggregator.providers, bgptoolsProvider)
 	}
 
+	if cfg.Providers.Geolite2.Enabled {
+		geolite2Provider, err := geolite2.New(cfg.Providers.Geolite2)
+		if err != nil {
+			return nil, fmt.Errorf("failed to initialize provider geolite2: %w", err)
+		}
+		aggregator.providers = append(aggregator.providers, geolite2Provider)
+	}
+
 	return aggregator, nil
 }
 
 func (s *IPAggregator) GatherIPData(ip netip.Addr) *types.IPData {
-	ipData := &types.IPData{
-		IP: ip,
-	}
+	ipData := types.NewIPData(ip)
 
 	for _, provider := range s.providers {
 		if err := provider.PopulateIPData(ipData); err != nil {
