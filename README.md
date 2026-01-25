@@ -5,6 +5,13 @@ I needed about 20-30k unique IP lookups per day for another project of mine so t
 
 Said project makes no money so it wouldn't make sense to spend hundreds of dollars a month on higher usage limits, leading to me creating this tool instead.
 
+# Current Providers
+| Provider                                                                  | Ratelimited             | Works Offline | VPN/Proxy Detection | Mobile Detection | Geolocation
+| :------------------------------------------------------------------------ | :---------------------: | :-----------: | :-----------------: | :--------------: | :---------:
+| [bgp.tools](https://bgp.tools)                                            | No                      | No            | Yes                 | Yes              | No
+| [GeoLite2](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/) | No                      | Yes           | No                  | No               | Yes
+| [Proxycheck.io](https://proxycheck.io/)                                   | Yes, 1k queries per day | No            | Yes                 | Yes              | Yes
+
 # Usage
 Read [config.yml](https://github.com/fintanmartin/ipaggregator/blob/main/config.yml) and edit it as required.
 
@@ -39,10 +46,3 @@ Starts listening for HTTP connections on the host and port specified in config.y
 `go run ./cmd/cli {ip}`
 
 Prints the IP data in a human readable format.
-
-# Current Providers
-| Provider                                                                  | Ratelimited             | Works Offline | VPN/Proxy Detection | Mobile Detection | Geolocation
-| :------------------------------------------------------------------------ | :---------------------: | :-----------: | :-----------------: | :--------------: | :---------:
-| [bgp.tools](https://bgp.tools)                                            | No                      | No            | Yes                 | Yes              | No
-| [GeoLite2](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/) | No                      | Yes           | No                  | No               | Yes
-| [Proxycheck.io](https://proxycheck.io/)                                   | Yes, 1k queries per day | No            | Yes                 | Yes              | Yes
