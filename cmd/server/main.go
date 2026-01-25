@@ -31,6 +31,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("error initializing IPAggregator: %v\n", err)
 	}
+	defer aggregator.Close()
 
 	http.HandleFunc("/{ip}", func(w http.ResponseWriter, r *http.Request) {
 		ipStr := r.PathValue("ip")

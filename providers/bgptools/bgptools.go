@@ -33,6 +33,10 @@ func New(cfg *Config) (*BGPToolsProvider, error) {
 	return bgptools, nil
 }
 
+func (s *BGPToolsProvider) Close() error {
+	return nil
+}
+
 func (s *BGPToolsProvider) PopulateIPData(ipData *types.IPData) error {
 	lookupRes, err := s.LookupIP(ipData.IP)
 	if err != nil {

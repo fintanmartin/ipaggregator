@@ -31,6 +31,7 @@ func main() {
 		fmt.Printf("Error initializing IPAggregator: %v\n", err)
 		return
 	}
+	defer aggregator.Close()
 
 	ip, err := netip.ParseAddr(os.Args[1])
 	if err != nil {

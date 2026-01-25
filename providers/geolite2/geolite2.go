@@ -29,6 +29,10 @@ func New(cfg *Config) (*GeoLite2Provider, error) {
 	}, nil
 }
 
+func (s *GeoLite2Provider) Close() error {
+	return s.db.Close()
+}
+
 func (s *GeoLite2Provider) PopulateIPData(ipData *types.IPData) error {
 	var record struct {
 		Country struct {

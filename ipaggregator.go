@@ -39,6 +39,16 @@ func New(cfg *Config) (*IPAggregator, error) {
 	return aggregator, nil
 }
 
+func (s *IPAggregator) Close() error {
+	for _, provider := range s.providers {
+		if err := provider.Close(); err != nil {
+			return fmt.Errorf("failed to close provider %s: %w", provider.Name(), err)
+		}
+	}
+
+	return nil
+}
+
 func (s *IPAggregator) GatherIPData(ip netip.Addr) *types.IPData {
 	ipData := types.NewIPData(ip)
 
