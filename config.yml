@@ -31,6 +31,15 @@ providers:
     # Path to the MaxMind GeoLite2 City database in MMDB format
     # Instructions for downloading it can be found at https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/ 
     db_path: "./GeoLite2-City.mmdb"
+  
+  proxycheckio:
+    enabled: true
+
+    # Your Proxycheck.io API key (optional but highly recommended)
+    api_key: ""
+
+    # Minimum risk score (0-100) to flag an IP
+    risk_threshold: 80
 
 server:
   host: 0.0.0.0

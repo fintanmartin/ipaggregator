@@ -7,6 +7,7 @@ import (
 
 	"github.com/fintanmartin/ipaggregator/providers/bgptools"
 	"github.com/fintanmartin/ipaggregator/providers/geolite2"
+	"github.com/fintanmartin/ipaggregator/providers/proxycheckio"
 	"github.com/fintanmartin/ipaggregator/types"
 )
 
@@ -18,6 +19,14 @@ type IPAggregator struct {
 func New(cfg *Config) (*IPAggregator, error) {
 	aggregator := &IPAggregator{
 		cfg: cfg,
+	}
+
+	if cfg.Providers.Proxycheckio.Enabled {
+		proxycheckioProvider, err := proxycheckio.New(cfg.Providers.Proxycheckio)
+		if err != nil {
+			return nil, fmt.Errorf("failed to initialize provider proxycheck.io: %w", err)
+		}
+		aggregator.providers = append(aggregator.providers, proxycheckioProvider)
 	}
 
 	if cfg.Providers.BGPTools.Enabled {
