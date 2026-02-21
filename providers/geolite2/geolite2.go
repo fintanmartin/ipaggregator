@@ -39,6 +39,9 @@ func (s *GeoLite2Provider) PopulateIPData(ipData *types.IPData) error {
 			ISOCode string            `maxminddb:"iso_code"`
 			Names   map[string]string `maxminddb:"names"`
 		} `maxminddb:"country"`
+		City struct {
+			Names map[string]string `maxminddb:"names"`
+		} `maxminddb:"city"`
 		Location struct {
 			Timezone string `maxminddb:"time_zone"`
 		} `maxminddb:"location"`
@@ -62,6 +65,10 @@ func (s *GeoLite2Provider) PopulateIPData(ipData *types.IPData) error {
 	} else if record.RegisteredCountry.ISOCode != "" {
 		ipData.Geo.Country = record.RegisteredCountry.Names["en"]
 		ipData.Geo.CountryCode = strings.ToLower(record.RegisteredCountry.ISOCode)
+	}
+
+	if city, ok := record.City.Names["en"]; ok && city != "" {
+		ipData.Geo.City = city
 	}
 
 	if record.Location.Timezone != "" {

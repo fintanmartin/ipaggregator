@@ -45,6 +45,10 @@ Mobile: %t`,
 		s += fmt.Sprintf("\nRegion: %s (%s)", i.Geo.Region, i.Geo.RegionCode)
 	}
 
+	if i.Geo.City != "" {
+		s += fmt.Sprintf("\nCity: %s", i.Geo.City)
+	}
+
 	if i.Geo.Timezone != "" {
 		s += fmt.Sprintf("\nTimezone: %s", i.Geo.Timezone)
 	}
