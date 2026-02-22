@@ -73,6 +73,9 @@ func (s *ProxycheckioProvider) PopulateIPData(ipData *types.IPData) error {
 	if r.Location.RegionCode != "" {
 		ipData.Geo.RegionCode = strings.ToLower(r.Location.RegionCode)
 	}
+	if r.Location.CityName != "" {
+		ipData.Geo.City = r.Location.CityName
+	}
 	if r.Location.Timezone != "" {
 		ipData.Geo.Timezone = r.Location.Timezone
 	}
