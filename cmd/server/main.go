@@ -43,7 +43,6 @@ func main() {
 
 		ipData := aggregator.GatherIPData(ip)
 
-		w.Header().Set("Access-Control-Allow-Origin", cfg.Server.CORSAllowedOrigin)
 		writeJSON(w, ipData)
 	})
 
