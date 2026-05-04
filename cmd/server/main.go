@@ -33,7 +33,7 @@ func main() {
 	}
 	defer aggregator.Close()
 
-	http.HandleFunc("/{ip}", func(w http.ResponseWriter, r *http.Request) {
+	http.HandleFunc("GET /{ip}", func(w http.ResponseWriter, r *http.Request) {
 		ip, err := parseIP(r.PathValue("ip"))
 		if err != nil {
 			log.Printf("invalid IP address: %v\n", err)
