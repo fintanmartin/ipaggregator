@@ -74,7 +74,7 @@ func (s *BGPToolsProvider) LookupIP(ip netip.Addr) (*LookupResponse, error) {
 		return nil, err
 	}
 
-	s.cache.Set(ip.String(), respStruct)
+	s.cache.SetWithTTL(ip.String(), respStruct, s.cfg.ResponseCacheTTL)
 
 	return respStruct, nil
 }

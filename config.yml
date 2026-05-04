@@ -1,6 +1,7 @@
 providers:
   bgptools:
     enabled: true
+    response_cache_ttl: 24h
 
     # User agent used for bgp.tools requests
     # As per https://bgp.tools/kb/api you must set a custom user agent that includes a valid contact email
@@ -34,6 +35,7 @@ providers:
   
   proxycheckio:
     enabled: true
+    response_cache_ttl: 24h
 
     # Your Proxycheck.io API key (optional but highly recommended)
     api_key: ""

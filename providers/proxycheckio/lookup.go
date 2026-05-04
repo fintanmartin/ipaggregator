@@ -32,7 +32,7 @@ func (s *ProxycheckioProvider) LookupIP(ip netip.Addr) (*LookupResponse, error) 
 		return nil, err
 	}
 
-	s.cache.Set(ip.String(), &r)
+	s.cache.SetWithTTL(ip.String(), &r, s.cfg.ResponseCacheTTL)
 
 	return &r, nil
 }
