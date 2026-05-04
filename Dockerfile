@@ -10,6 +10,8 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     go build -o ipaggregator ./cmd/server
 
 FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY --from=builder /build/ipaggregator .
 COPY --from=builder /build/config.yml.example ./config.yml
