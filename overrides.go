@@ -91,6 +91,42 @@ func (s *OverridesStore) ApplyOverrides(ipData *types.IPData) error {
 	})
 }
 
+func (s *OverridesStore) GetIPOverrides(ip netip.Addr) (Overrides, error) {
+	var overrides Overrides
+	err := s.db.View(func(txn *badger.Txn) error {
+		item, err := txn.Get(s.getIPKey(ip))
+		if err != nil {
+			return err
+		}
+		return item.Value(func(val []byte) error {
+			return json.Unmarshal(val, &overrides)
+		})
+	})
+	if err != nil {
+		return Overrides{}, err
+	}
+
+	return overrides, nil
+}
+
+func (s *OverridesStore) GetASNOverrides(asn string) (Overrides, error) {
+	var overrides Overrides
+	err := s.db.View(func(txn *badger.Txn) error {
+		item, err := txn.Get(s.getASNKey(asn))
+		if err != nil {
+			return err
+		}
+		return item.Value(func(val []byte) error {
+			return json.Unmarshal(val, &overrides)
+		})
+	})
+	if err != nil {
+		return Overrides{}, err
+	}
+
+	return overrides, nil
+}
+
 func (s *OverridesStore) SetIPOverrides(ip netip.Addr, overrides Overrides) error {
 	bytes, err := json.Marshal(overrides)
 	if err != nil {
