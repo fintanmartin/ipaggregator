@@ -19,11 +19,22 @@ type Cache struct {
 }
 
 func New() *Cache {
-	return &Cache{
+	cache := &Cache{
 		store:      make(map[string]Object),
 		mu:         sync.RWMutex{},
 		defaultTTL: 1 * time.Hour,
 	}
+
+	// Start a background goroutine to periodically clean up expired entries
+	go func() {
+		ticker := time.NewTicker(10 * time.Minute)
+		defer ticker.Stop()
+		for range ticker.C {
+			cache.GarbageCollect()
+		}
+	}()
+
+	return cache
 }
 
 func (c *Cache) Get(key string) (any, bool) {
@@ -89,4 +100,14 @@ func (c *Cache) IncrementWithTTL(key string, ttl time.Duration) (int, error) {
 	}
 
 	return value, nil
+}
+
+func (c *Cache) GarbageCollect() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for key, object := range c.store {
+		if object.TTL > 0 && time.Since(object.Created) > object.TTL {
+			delete(c.store, key)
+		}
+	}
 }
