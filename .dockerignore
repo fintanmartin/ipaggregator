@@ -1,0 +1,10 @@
+.vscode/
+overrides.db/
+.dockerignore
+.gitignore
+compose.yml
+compose.yml.example
+config.yml
+GeoLite2-City.mmdb
+LICENSE
+README.md
