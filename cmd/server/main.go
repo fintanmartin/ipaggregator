@@ -43,20 +43,25 @@ func main() {
 
 		ipData := aggregator.GatherIPData(ip)
 
-		resp, err := json.Marshal(ipData)
-		if err != nil {
-			http.Error(w, "Error processing IP data", http.StatusInternalServerError)
-			return
-		}
-
 		w.Header().Set("Access-Control-Allow-Origin", cfg.Server.CORSAllowedOrigin)
-		w.Header().Set("Content-Type", "application/json")
-		w.Write(resp)
+		writeJSON(w, ipData)
 	})
 
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	log.Printf("starting server on %s\n", addr)
 	log.Fatal(http.ListenAndServe(addr, nil))
+}
+
+func writeJSON(w http.ResponseWriter, data any) {
+	resp, err := json.Marshal(data)
+	if err != nil {
+		log.Printf("failed to marshal data: %v", err)
+		http.Error(w, "Error marshaling data", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(resp)
 }
 
 func parseIP(ipStr string) (netip.Addr, error) {
