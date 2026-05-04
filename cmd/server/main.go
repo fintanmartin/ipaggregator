@@ -34,14 +34,9 @@ func main() {
 	defer aggregator.Close()
 
 	http.HandleFunc("/{ip}", func(w http.ResponseWriter, r *http.Request) {
-		ipStr := r.PathValue("ip")
-		if len(ipStr) > 39 || ipStr == "" {
-			http.Error(w, "Invalid IP address", http.StatusBadRequest)
-			return
-		}
-
-		ip, err := netip.ParseAddr(ipStr)
+		ip, err := parseIP(r.PathValue("ip"))
 		if err != nil {
+			log.Printf("invalid IP address: %v\n", err)
 			http.Error(w, "Invalid IP address", http.StatusBadRequest)
 			return
 		}
@@ -62,4 +57,17 @@ func main() {
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	log.Printf("starting server on %s\n", addr)
 	log.Fatal(http.ListenAndServe(addr, nil))
+}
+
+func parseIP(ipStr string) (netip.Addr, error) {
+	if len(ipStr) > 39 || ipStr == "" {
+		return netip.Addr{}, fmt.Errorf("invalid IP address")
+	}
+
+	ip, err := netip.ParseAddr(ipStr)
+	if err != nil {
+		return netip.Addr{}, fmt.Errorf("invalid IP address: %w", err)
+	}
+
+	return ip, nil
 }
