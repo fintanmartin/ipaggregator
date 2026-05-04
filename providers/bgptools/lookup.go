@@ -20,6 +20,10 @@ type LookupResponse struct {
 }
 
 func (s *BGPToolsProvider) LookupIP(ip netip.Addr) (*LookupResponse, error) {
+	if cached, found := s.cache.Get(ip.String()); found {
+		return cached.(*LookupResponse), nil
+	}
+
 	conn, err := net.Dial("tcp", fmt.Sprintf("%s:43", domain))
 	if err != nil {
 		return nil, err
@@ -69,6 +73,8 @@ func (s *BGPToolsProvider) LookupIP(ip netip.Addr) (*LookupResponse, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	s.cache.Set(ip.String(), respStruct)
 
 	return respStruct, nil
 }

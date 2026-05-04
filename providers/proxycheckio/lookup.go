@@ -8,6 +8,10 @@ import (
 )
 
 func (s *ProxycheckioProvider) LookupIP(ip netip.Addr) (*LookupResponse, error) {
+	if cached, found := s.cache.Get(ip.String()); found {
+		return cached.(*LookupResponse), nil
+	}
+
 	url := fmt.Sprintf("https://%s/v3/%s?short=1", domain, ip.String())
 	if s.cfg.APIKey != "" {
 		url += "&key=" + s.cfg.APIKey
@@ -27,6 +31,8 @@ func (s *ProxycheckioProvider) LookupIP(ip netip.Addr) (*LookupResponse, error) 
 	if err := json.NewDecoder(res.Body).Decode(&r); err != nil {
 		return nil, err
 	}
+
+	s.cache.Set(ip.String(), &r)
 
 	return &r, nil
 }
