@@ -12,6 +12,9 @@ type Config struct {
 		Geolite2     *geolite2.Config     `yaml:"geolite2"`
 		Proxycheckio *proxycheckio.Config `yaml:"proxycheckio"`
 	} `yaml:"providers"`
+	Overrides struct {
+		DBPath string `yaml:"db_path"`
+	} `yaml:"overrides"`
 	Server struct {
 		Host              string `yaml:"host"`
 		Port              int    `yaml:"port"`

@@ -41,6 +41,9 @@ providers:
     # Minimum risk score (0-100) to flag an IP
     risk_threshold: 80
 
+overrides:
+  db_path: "./overrides.db"
+
 server:
   host: 0.0.0.0
   port: 8080

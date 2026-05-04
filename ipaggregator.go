@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/netip"
 
+	badger "github.com/dgraph-io/badger/v4"
 	"github.com/fintanmartin/ipaggregator/providers/bgptools"
 	"github.com/fintanmartin/ipaggregator/providers/geolite2"
 	"github.com/fintanmartin/ipaggregator/providers/proxycheckio"
@@ -12,14 +13,21 @@ import (
 )
 
 type IPAggregator struct {
-	cfg       *Config
-	providers []Provider
+	cfg            *Config
+	providers      []Provider
+	overridesStore *OverridesStore
 }
 
 func New(cfg *Config) (*IPAggregator, error) {
 	aggregator := &IPAggregator{
 		cfg: cfg,
 	}
+
+	db, err := badger.Open(badger.DefaultOptions(cfg.Overrides.DBPath))
+	if err != nil {
+		return nil, fmt.Errorf("failed to open overrides database: %w", err)
+	}
+	aggregator.overridesStore = NewOverridesStore(db)
 
 	if cfg.Providers.Proxycheckio.Enabled {
 		proxycheckioProvider, err := proxycheckio.New(cfg.Providers.Proxycheckio)
@@ -49,6 +57,12 @@ func New(cfg *Config) (*IPAggregator, error) {
 }
 
 func (s *IPAggregator) Close() error {
+	if s.overridesStore != nil {
+		if err := s.overridesStore.Close(); err != nil {
+			return fmt.Errorf("failed to close overrides store: %w", err)
+		}
+	}
+
 	for _, provider := range s.providers {
 		if err := provider.Close(); err != nil {
 			return fmt.Errorf("failed to close provider %s: %w", provider.Name(), err)
@@ -65,6 +79,12 @@ func (s *IPAggregator) GatherIPData(ip netip.Addr) *types.IPData {
 		if err := provider.PopulateIPData(ipData); err != nil {
 			log.Printf("failed to gather IP data from provider %s: %v", provider.Name(), err)
 		}
+	}
+
+	// Apply overrides
+	err := s.overridesStore.ApplyOverrides(ipData)
+	if err != nil {
+		log.Printf("failed to apply overrides: %v", err)
 	}
 
 	return ipData

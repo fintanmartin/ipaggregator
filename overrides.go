@@ -27,6 +27,10 @@ func NewOverridesStore(db *badger.DB) *OverridesStore {
 	return &OverridesStore{db: db}
 }
 
+func (s *OverridesStore) Close() error {
+	return s.db.Close()
+}
+
 func (s *OverridesStore) ApplyOverrides(ipData *types.IPData) error {
 	return s.db.View(func(txn *badger.Txn) error {
 		var overrides Overrides
