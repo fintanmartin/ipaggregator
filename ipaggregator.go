@@ -15,7 +15,7 @@ import (
 type IPAggregator struct {
 	cfg            *Config
 	providers      []Provider
-	overridesStore *OverridesStore
+	OverridesStore *OverridesStore
 }
 
 func New(cfg *Config) (*IPAggregator, error) {
@@ -27,7 +27,7 @@ func New(cfg *Config) (*IPAggregator, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to open overrides database: %w", err)
 	}
-	aggregator.overridesStore = NewOverridesStore(db)
+	aggregator.OverridesStore = NewOverridesStore(db)
 
 	if cfg.Providers.Proxycheckio.Enabled {
 		proxycheckioProvider, err := proxycheckio.New(cfg.Providers.Proxycheckio)
@@ -57,8 +57,8 @@ func New(cfg *Config) (*IPAggregator, error) {
 }
 
 func (s *IPAggregator) Close() error {
-	if s.overridesStore != nil {
-		if err := s.overridesStore.Close(); err != nil {
+	if s.OverridesStore != nil {
+		if err := s.OverridesStore.Close(); err != nil {
 			return fmt.Errorf("failed to close overrides store: %w", err)
 		}
 	}
@@ -82,7 +82,7 @@ func (s *IPAggregator) GatherIPData(ip netip.Addr) *types.IPData {
 	}
 
 	// Apply overrides
-	err := s.overridesStore.ApplyOverrides(ipData)
+	err := s.OverridesStore.ApplyOverrides(ipData)
 	if err != nil {
 		log.Printf("failed to apply overrides: %v", err)
 	}

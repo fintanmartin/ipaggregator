@@ -46,6 +46,49 @@ func main() {
 		writeJSON(w, ipData)
 	})
 
+	http.HandleFunc("PUT /overrides/ip/{ip}", func(w http.ResponseWriter, r *http.Request) {
+		ip, err := parseIP(r.PathValue("ip"))
+		if err != nil {
+			log.Printf("invalid IP address: %v\n", err)
+			http.Error(w, "Invalid IP address", http.StatusBadRequest)
+			return
+		}
+
+		var overrides ipaggregator.Overrides
+		if err := json.NewDecoder(r.Body).Decode(&overrides); err != nil {
+			log.Printf("invalid request body: %v\n", err)
+			http.Error(w, "Invalid request body", http.StatusBadRequest)
+			return
+		}
+
+		if err := aggregator.OverridesStore.SetIPOverrides(ip, overrides); err != nil {
+			log.Printf("failed to set IP overrides: %v\n", err)
+			http.Error(w, "Failed to set IP overrides", http.StatusInternalServerError)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	http.HandleFunc("PUT /overrides/asn/{asn}", func(w http.ResponseWriter, r *http.Request) {
+		asn := r.PathValue("asn")
+
+		var overrides ipaggregator.Overrides
+		if err := json.NewDecoder(r.Body).Decode(&overrides); err != nil {
+			log.Printf("invalid request body: %v\n", err)
+			http.Error(w, "Invalid request body", http.StatusBadRequest)
+			return
+		}
+
+		if err := aggregator.OverridesStore.SetASNOverrides(asn, overrides); err != nil {
+			log.Printf("failed to set ASN overrides: %v\n", err)
+			http.Error(w, "Failed to set ASN overrides", http.StatusInternalServerError)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	})
+
 	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
 	log.Printf("starting server on %s\n", addr)
 	log.Fatal(http.ListenAndServe(addr, nil))
