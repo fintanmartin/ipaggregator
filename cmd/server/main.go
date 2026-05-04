@@ -46,6 +46,24 @@ func main() {
 		writeJSON(w, ipData)
 	})
 
+	http.HandleFunc("GET /overrides/ip/{ip}", func(w http.ResponseWriter, r *http.Request) {
+		ip, err := parseIP(r.PathValue("ip"))
+		if err != nil {
+			log.Printf("invalid IP address: %v\n", err)
+			http.Error(w, "Invalid IP address", http.StatusBadRequest)
+			return
+		}
+
+		overrides, err := aggregator.OverridesStore.GetIPOverrides(ip)
+		if err != nil {
+			log.Printf("failed to get IP overrides: %v\n", err)
+			http.Error(w, "Failed to get IP overrides", http.StatusInternalServerError)
+			return
+		}
+
+		writeJSON(w, overrides)
+	})
+
 	http.HandleFunc("PUT /overrides/ip/{ip}", func(w http.ResponseWriter, r *http.Request) {
 		ip, err := parseIP(r.PathValue("ip"))
 		if err != nil {
@@ -68,6 +86,19 @@ func main() {
 		}
 
 		w.WriteHeader(http.StatusNoContent)
+	})
+
+	http.HandleFunc("GET /overrides/asn/{asn}", func(w http.ResponseWriter, r *http.Request) {
+		asn := r.PathValue("asn")
+
+		overrides, err := aggregator.OverridesStore.GetASNOverrides(asn)
+		if err != nil {
+			log.Printf("failed to get ASN overrides: %v\n", err)
+			http.Error(w, "Failed to get ASN overrides", http.StatusInternalServerError)
+			return
+		}
+
+		writeJSON(w, overrides)
 	})
 
 	http.HandleFunc("PUT /overrides/asn/{asn}", func(w http.ResponseWriter, r *http.Request) {
